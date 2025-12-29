@@ -9,64 +9,245 @@
 <meta name="theme-color" content="#ff1e1e">
 
 <style>
-:root {--bg:#eef3ff;--card:#fff;--text:#0a1a33;--accent:#1e5bff;--accent-dark:#0f3dcc;--input:#fff;}
-body.dark {--bg:#000;--card:#111;--text:#fff;--accent:#ff1e1e;--accent-dark:#b30000;--input:#1a1a1a;}
-body{margin:0;font-family:Segoe UI,Arial;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:center;transition:.4s;}
-.container{width:100%;max-width:380px;background:var(--card);padding:18px;border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,.35);}
-.header{display:flex;justify-content:space-between}
-.toggle{background:none;border:none;font-size:22px;color:var(--accent)}
-.tabs{display:flex;margin:14px 0}
-.tab{flex:1;padding:10px;border:none;font-weight:700;background:#ccc;cursor:pointer;}
-.tab.active{background:var(--accent);color:#fff}
-.content{display:none;opacity:0;transform:translateY(10px);transition:.3s ease;}
-.content.active{display:block;opacity:1;transform:translateY(0);}
-input,button{width:100%;padding:12px;margin-top:8px;border:none;border-radius:12px;font-size:16px;box-sizing:border-box;}
+:root {
+  --bg: #eef3ff;
+  --card: #fff;
+  --text: #0a1a33;
+  --accent: #1e5bff;
+  --accent-dark: #0f3dcc;
+  --input: #fff;
+  --shadow: rgba(0,0,0,0.2);
+}
+body.dark {
+  --bg: #000;
+  --card: #111;
+  --text: #fff;
+  --accent: #ff1e1e;
+  --accent-dark: #b30000;
+  --input: #1a1a1a;
+  --shadow: rgba(255,0,0,0.3);
+}
+body{
+  margin:0;
+  font-family:'Segoe UI',Arial,sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  transition: background .4s, color .4s;
+}
+.container{
+  width:100%;
+  max-width:400px;
+  background: var(--card);
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 15px 35px var(--shadow);
+  transition: background .4s, box-shadow .4s;
+}
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.toggle{
+  background:none;
+  border:none;
+  font-size:22px;
+  color:var(--accent);
+  cursor:pointer;
+}
+.tabs{
+  display:flex;
+  margin:15px 0;
+}
+.tab{
+  flex:1;
+  padding:10px;
+  border:none;
+  font-weight:700;
+  background:#ccc;
+  cursor:pointer;
+  border-radius:10px;
+  margin-right:5px;
+  transition:.3s;
+}
+.tab:last-child{margin-right:0;}
+.tab.active{
+  background: var(--accent);
+  color:#fff;
+}
+.content{
+  display:none;
+  opacity:0;
+  transform:translateY(10px);
+  transition:.3s ease;
+}
+.content.active{
+  display:block;
+  opacity:1;
+  transform:translateY(0);
+}
+input, button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  box-sizing:border-box;
+}
 input{background:var(--input);color:var(--text);}
-button.main{background:var(--accent);color:#fff;font-weight:700;}
-button.main:active{background:var(--accent-dark);transform:scale(.96);}
-button.copy{background:#555;color:#fff;}
-.result{margin-top:10px;font-weight:700;word-break:break-word;animation:fadeIn .4s ease;}
+button.main{
+  background: var(--accent);
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+}
+button.main:active{
+  background: var(--accent-dark);
+  transform: scale(.96);
+}
+button.copy{
+  background:#555;
+  color:#fff;
+  margin-top:5px;
+  cursor:pointer;
+}
+.result{
+  margin-top:10px;
+  word-break:break-word;
+  font-weight:700;
+  animation:fadeIn .4s ease;
+}
 .error{color:#ff4d4d;}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(6px);}
+  to{opacity:1;transform:translateY(0);}
+}
 </style>
 </head>
 
 <body>
 <div class="container">
+
   <div class="header">
     <h2>🔐 Name Encoder</h2>
     <button class="toggle" onclick="toggleDark()">🌙</button>
   </div>
+
   <div class="tabs">
     <button class="tab active" onclick="showTab('encode')">Encode</button>
     <button class="tab" onclick="showTab('decode')">Decode</button>
   </div>
+
+  <!-- ENCODE -->
   <div id="encode" class="content active">
     <input type="password" id="encodeKey" placeholder="Secret key">
-    <input id="encodeInput" placeholder="Text to encode">
+    <input type="text" id="encodeInput" placeholder="Text to encode (letters only)">
     <button class="main" onclick="encode()">Encode</button>
     <div class="result" id="encodeResult"></div>
     <button class="copy" onclick="copyText('encodeResult')">Copy</button>
   </div>
+
+  <!-- DECODE -->
   <div id="decode" class="content">
     <input type="password" id="decodeKey" placeholder="Secret key">
-    <input id="decodeInput" placeholder="Encoded text">
+    <input type="text" id="decodeInput" placeholder="Encoded text">
     <button class="main" onclick="decode()">Decode</button>
     <div class="result" id="decodeResult"></div>
     <button class="copy" onclick="copyText('decodeResult')">Copy</button>
   </div>
+
 </div>
 
 <script>
-const REAL_SECRET="2025dec4_16_kanizsa";
-const A="abcdefghijklmnopqrstuvwxyz";
-function vibrate(m=30){if(navigator.vibrate)navigator.vibrate(m);}
-function k(s){return[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%26;}
-function showTab(t){vibrate();document.querySelectorAll(".tab").forEach(e=>e.classList.remove("active"));document.querySelectorAll(".content").forEach(e=>e.classList.remove("active"));document.querySelector(`[onclick="showTab('${t}')"]`).classList.add("active");document.getElementById(t).classList.add("active");}
-function encode(){vibrate();if(encodeKey.value!==REAL_SECRET){encodeResult.innerHTML="<span class='error'>Wrong key</span>";return;}let r="",key=k(encodeKey.value),txt=encodeInput.value.toLowerCase();for(let i=0;i<txt.length;i++){let c=txt.charCodeAt(i);if(c<97||c>122)return;r+=A[(c-97+key+i)%26];}if(Math.random()<.5)r=r[0].toUpperCase()+r.slice(1);encodeResult.innerText=r;}
-function decode(){vibrate();if(decodeKey.value!==REAL_SECRET){decodeResult.innerHTML="<span class='error'>Wrong key</span>";return;}let r="",key=k(decodeKey.value),txt=decodeInput.value.toLowerCase();for(let i=0;i<txt.length;i++){let p=A.indexOf(txt[i]);if(p<0)return;r+=String.fromCharCode(((p-key-i+260)%26)+97);}decodeResult.innerText=r;}
-function copyText(id){vibrate();navigator.clipboard.writeText(document.getElementById(id).innerText);}
-function toggleDark(){vibrate();document.body.classList.toggle("dark");}
+const REAL_SECRET = "2025dec4_16_kanizsa";
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+
+/* Vibration function */
+function vibrate(ms = 30){if(navigator.vibrate) navigator.vibrate(ms);}
+
+/* Key calculation */
+function getKey(secret){return [...secret].reduce((a,c)=>a+c.charCodeAt(0),0)%26;}
+
+/* Tab switching */
+function showTab(tab){
+  vibrate();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`button[onclick="showTab('${tab}')"]`).classList.add('active');
+  document.getElementById(tab).classList.add('active');
+}
+
+/* Encode function */
+function encode(){
+  vibrate();
+  const keyInput = encodeKey.value;
+  const text = encodeInput.value.toLowerCase();
+
+  if(keyInput !== REAL_SECRET){
+    encodeResult.innerHTML = "<span class='error'>Wrong key</span>";
+    return;
+  }
+
+  const key = getKey(keyInput);
+  let result = "";
+  for(let i=0;i<text.length;i++){
+    const c = text.charCodeAt(i);
+    if(c < 97 || c > 122){
+      encodeResult.innerHTML = "<span class='error'>Only letters allowed</span>";
+      return;
+    }
+    const val = (c - 97 + key + i) % 26;
+    result += ALPHABET[val];
+  }
+
+  if(Math.random() < 0.5)
+    result = result[0].toUpperCase() + result.slice(1);
+
+  encodeResult.innerText = result;
+}
+
+/* Decode function */
+function decode(){
+  vibrate();
+  const keyInput = decodeKey.value;
+  const text = decodeInput.value.toLowerCase();
+
+  if(keyInput !== REAL_SECRET){
+    decodeResult.innerHTML = "<span class='error'>Wrong key</span>";
+    return;
+  }
+
+  const key = getKey(keyInput);
+  let result = "";
+  for(let i=0;i<text.length;i++){
+    const idx = ALPHABET.indexOf(text[i]);
+    if(idx === -1){
+      decodeResult.innerHTML = "<span class='error'>Invalid text</span>";
+      return;
+    }
+    const val = (idx - key - i + 260) % 26;
+    result += String.fromCharCode(val + 97);
+  }
+  decodeResult.innerText = result;
+}
+
+/* Copy result */
+function copyText(id){
+  vibrate();
+  const txt = document.getElementById(id).innerText;
+  if(txt) navigator.clipboard.writeText(txt);
+}
+
+/* Dark mode toggle */
+function toggleDark(){
+  vibrate();
+  document.body.classList.toggle("dark");
+}
 </script>
 </body>
 </html>
