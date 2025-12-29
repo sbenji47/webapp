@@ -9,51 +9,25 @@
 <meta name="theme-color" content="#ff1e1e">
 
 <style>
-:root {
-  --bg:#eef3ff; --card:#fff; --text:#0a1a33;
-  --accent:#1e5bff; --accent-dark:#0f3dcc;
-  --input:#fff;
-}
-body.dark {
-  --bg:#000; --card:#111; --text:#fff;
-  --accent:#ff1e1e; --accent-dark:#b30000;
-  --input:#1a1a1a;
-}
-body{
-  margin:0;font-family:Segoe UI,Arial;
-  background:var(--bg);color:var(--text);
-  min-height:100vh;display:flex;
-  justify-content:center;align-items:center;
-  transition:.4s;
-}
-.container{
-  width:100%;max-width:380px;
-  background:var(--card);
-  padding:18px;border-radius:18px;
-  box-shadow:0 20px 40px rgba(0,0,0,.35);
-}
+:root {--bg:#eef3ff;--card:#fff;--text:#0a1a33;--accent:#1e5bff;--accent-dark:#0f3dcc;--input:#fff;}
+body.dark {--bg:#000;--card:#111;--text:#fff;--accent:#ff1e1e;--accent-dark:#b30000;--input:#1a1a1a;}
+body{margin:0;font-family:Segoe UI,Arial;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:center;transition:.4s;}
+.container{width:100%;max-width:380px;background:var(--card);padding:18px;border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,.35);}
 .header{display:flex;justify-content:space-between}
-.toggle{background:none;border:none;
-  font-size:22px;color:var(--accent)}
+.toggle{background:none;border:none;font-size:22px;color:var(--accent)}
 .tabs{display:flex;margin:14px 0}
-.tab{
-  flex:1;padding:10px;border:none;
-  font-weight:700;background:#ccc
-}
+.tab{flex:1;padding:10px;border:none;font-weight:700;background:#ccc;cursor:pointer;}
 .tab.active{background:var(--accent);color:#fff}
-.content{display:none;opacity:0;
-  transform:translateY(10px);transition:.3s}
-.content.active{display:block;opacity:1;transform:none}
-input,button{
-  width:100%;padding:12px;margin-top:8px;
-  border:none;border-radius:12px;font-size:16px
-}
-input{background:var(--input);color:var(--text)}
-button.main{background:var(--accent);color:#fff;font-weight:700}
-button.main:active{background:var(--accent-dark);transform:scale(.96)}
-button.copy{background:#555;color:#fff}
-.result{margin-top:10px;font-weight:700;word-break:break-word}
-.error{color:#ff4d4d}
+.content{display:none;opacity:0;transform:translateY(10px);transition:.3s ease;}
+.content.active{display:block;opacity:1;transform:translateY(0);}
+input,button{width:100%;padding:12px;margin-top:8px;border:none;border-radius:12px;font-size:16px;box-sizing:border-box;}
+input{background:var(--input);color:var(--text);}
+button.main{background:var(--accent);color:#fff;font-weight:700;}
+button.main:active{background:var(--accent-dark);transform:scale(.96);}
+button.copy{background:#555;color:#fff;}
+.result{margin-top:10px;font-weight:700;word-break:break-word;animation:fadeIn .4s ease;}
+.error{color:#ff4d4d;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
 </style>
 </head>
 
@@ -63,12 +37,10 @@ button.copy{background:#555;color:#fff}
     <h2>🔐 Name Encoder</h2>
     <button class="toggle" onclick="toggleDark()">🌙</button>
   </div>
-
   <div class="tabs">
     <button class="tab active" onclick="showTab('encode')">Encode</button>
     <button class="tab" onclick="showTab('decode')">Decode</button>
   </div>
-
   <div id="encode" class="content active">
     <input type="password" id="encodeKey" placeholder="Secret key">
     <input id="encodeInput" placeholder="Text to encode">
@@ -76,7 +48,6 @@ button.copy{background:#555;color:#fff}
     <div class="result" id="encodeResult"></div>
     <button class="copy" onclick="copyText('encodeResult')">Copy</button>
   </div>
-
   <div id="decode" class="content">
     <input type="password" id="decodeKey" placeholder="Secret key">
     <input id="decodeInput" placeholder="Encoded text">
@@ -91,40 +62,10 @@ const REAL_SECRET="2025dec4_16_kanizsa";
 const A="abcdefghijklmnopqrstuvwxyz";
 function vibrate(m=30){if(navigator.vibrate)navigator.vibrate(m);}
 function k(s){return[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%26;}
-function showTab(t){
-  vibrate();
-  document.querySelectorAll(".tab").forEach(e=>e.classList.remove("active"));
-  document.querySelectorAll(".content").forEach(e=>e.classList.remove("active"));
-  document.querySelector(`[onclick="showTab('${t}')"]`).classList.add("active");
-  document.getElementById(t).classList.add("active");
-}
-function encode(){
-  vibrate();
-  if(encodeKey.value!==REAL_SECRET){
-    encodeResult.innerHTML="<span class='error'>Wrong key</span>";return;}
-  let r="",key=k(encodeKey.value),txt=encodeInput.value.toLowerCase();
-  for(let i=0;i<txt.length;i++){
-    let c=txt.charCodeAt(i);if(c<97||c>122)return;
-    r+=A[(c-97+key+i)%26];
-  }
-  if(Math.random()<.5)r=r[0].toUpperCase()+r.slice(1);
-  encodeResult.innerText=r;
-}
-function decode(){
-  vibrate();
-  if(decodeKey.value!==REAL_SECRET){
-    decodeResult.innerHTML="<span class='error'>Wrong key</span>";return;}
-  let r="",key=k(decodeKey.value),txt=decodeInput.value.toLowerCase();
-  for(let i=0;i<txt.length;i++){
-    let p=A.indexOf(txt[i]);if(p<0)return;
-    r+=String.fromCharCode(((p-key-i+260)%26)+97);
-  }
-  decodeResult.innerText=r;
-}
-function copyText(id){
-  vibrate();
-  navigator.clipboard.writeText(document.getElementById(id).innerText);
-}
+function showTab(t){vibrate();document.querySelectorAll(".tab").forEach(e=>e.classList.remove("active"));document.querySelectorAll(".content").forEach(e=>e.classList.remove("active"));document.querySelector(`[onclick="showTab('${t}')"]`).classList.add("active");document.getElementById(t).classList.add("active");}
+function encode(){vibrate();if(encodeKey.value!==REAL_SECRET){encodeResult.innerHTML="<span class='error'>Wrong key</span>";return;}let r="",key=k(encodeKey.value),txt=encodeInput.value.toLowerCase();for(let i=0;i<txt.length;i++){let c=txt.charCodeAt(i);if(c<97||c>122)return;r+=A[(c-97+key+i)%26];}if(Math.random()<.5)r=r[0].toUpperCase()+r.slice(1);encodeResult.innerText=r;}
+function decode(){vibrate();if(decodeKey.value!==REAL_SECRET){decodeResult.innerHTML="<span class='error'>Wrong key</span>";return;}let r="",key=k(decodeKey.value),txt=decodeInput.value.toLowerCase();for(let i=0;i<txt.length;i++){let p=A.indexOf(txt[i]);if(p<0)return;r+=String.fromCharCode(((p-key-i+260)%26)+97);}decodeResult.innerText=r;}
+function copyText(id){vibrate();navigator.clipboard.writeText(document.getElementById(id).innerText);}
 function toggleDark(){vibrate();document.body.classList.toggle("dark");}
 </script>
 </body>
